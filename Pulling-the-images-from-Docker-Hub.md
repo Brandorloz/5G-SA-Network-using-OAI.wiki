@@ -45,13 +45,44 @@ git submodule init
 git submodule update
 ```
 
-## Build Traffic-Generator Image
+## Configure Traffic-Generator Image
 This is just a utility image.
 
-```
+D-ITG is added to the installation configuration of the image in `ci-scripts/Dockerfile.traffic.generator.ubuntu` 
 
 ```
+...
+#---------------------------------------------------------------------
+# TARGET IMAGE
+#---------------------------------------------------------------------
+ARG BASE_IMAGE=ubuntu:bionic
+FROM $BASE_IMAGE as trf-gen-cn5g
+ENV DEBIAN_FRONTEND=noninteractive
+ENV TZ=Europe/Paris
+# We install some debug tools for the moment in addition of mandatory libraries
+RUN apt-get update && \
+    DEBIAN_FRONTEND=noninteractive apt-get upgrade --yes && \
+    DEBIAN_FRONTEND=noninteractive apt-get install --yes \
+      psmisc \
+      net-tools \
+      tshark \
+      tzdata \
+      iperf \
+      iproute2 \
+      iputils-ping \
+      iptables \
+      traceroute \
+      tcpdump \
+      iperf3 \
+      d-itg \
+  && rm -rf /var/lib/apt/lists/*
 
+WORKDIR /tmp
+
+CMD ["sleep", "infinity"]
+...
+```
+### Build Traffic-Generator Image
 ```
 docker build --target trf-gen-cn5g --tag trf-gen-cn5g:latest --file ci-scripts/Dockerfile.traffic.generator.ubuntu .
 ```
